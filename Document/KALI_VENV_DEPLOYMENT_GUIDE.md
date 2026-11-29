@@ -1,5 +1,5 @@
 # 🐉 Kali Linux Virtual Environment (venv) Deployment Guide
-## Edge Wi-Fi Evil Twin & Rogue AP Detection Framework (v2.1.2)
+## Edge Wi-Fi Evil Twin & Rogue AP Detection Framework (v2.2.0)
 
 **Repository:** `D:\Antigravity Project\Rogue wifi`  
 **Target Environments:** Kali Linux 2024.x+, Debian 12+, Raspberry Pi OS (Pi 4 / Pi 5 ARM64), Docker (`kali-detector`)  
@@ -39,7 +39,7 @@ Rogue wifi/
 │   ├── Dockerfile.kali            # Modernized Kali Docker image definition
 │   ├── whitelist.json             # Authorized Campus/Enterprise SSID list
 │   ├── wifi_ids_v2.db             # SQLite WAL Mode IDS database
-│   └── ids_v2/                    # Modular v2.1.2 Engine
+│   └── ids_v2/                    # Modular v2.2.0 Engine
 │       ├── config.py              # Risk thresholds and constants
 │       ├── db_manager.py          # SQLite WAL schema & LRU cache
 │       ├── name_screener.py       # XGBoost + FastEmbed BGE-small

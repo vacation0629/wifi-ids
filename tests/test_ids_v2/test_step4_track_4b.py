@@ -1,5 +1,5 @@
 """
-Step 4 Unit Test Harness: Track 4B Deep Beacon IE & Strict Jitter Analyzer (v2.1.2)
+Step 4 Unit Test Harness: Track 4B Deep Beacon IE & Strict Jitter Analyzer (v2.2.0)
 Verifies:
 - Check 4.1: Strict un-diluted timing jitter with 1 dropped beacon (seq_diff=2, delta_t=235ms, expected=204.8ms -> error 30.2ms > 20ms, +20 pts).
 - Check 4.1b: Dilution trap test (proving error is NOT divided by k=2).

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Kali Linux Virtual Environment Health Check & Validator (v2.1.2)
+Kali Linux Virtual Environment Health Check & Validator (v2.2.0)
 Verifies that all system packages, Python libraries, ML models, and pipeline components
 are fully operational inside the Kali Linux environment.
 """
@@ -20,7 +20,7 @@ def check_mark(status: bool) -> str:
     return "[PASS]" if status else "[FAIL]"
 
 def main():
-    print_header("KALI LINUX VENV VALIDATOR - WI-FI IDS v2.1.2")
+    print_header("KALI LINUX VENV VALIDATOR - WI-FI IDS v2.2.0")
     print(f"OS Platform     : {platform.system()} {platform.release()} ({platform.machine()})")
     print(f"Python Executable: {sys.executable}")
     print(f"Python Version   : {sys.version.split()[0]}")
@@ -99,7 +99,7 @@ def main():
         all_ok = False
 
     # 4. End-to-End Pipeline Smoke Test
-    print_header("4. IDS v2.1.2 Pipeline Integration Test")
+    print_header("4. IDS v2.2.0 Pipeline Integration Test")
     try:
         # Ensure project root and detector dir are in sys.path
         root_dir = os.path.abspath(os.path.join(script_dir, ".."))
@@ -180,7 +180,7 @@ def main():
     # 5. Final Verdict
     print_header("VALIDATION SUMMARY")
     if all_ok:
-        print("  \033[92mSUCCESS: Kali Linux Virtual Environment is 100% READY for v2.1.2 Production!\033[0m")
+        print("  \033[92mSUCCESS: Kali Linux Virtual Environment is 100% READY for v2.2.0 Production!\033[0m")
         print("  You can now start the IDS engine using: ./run_kali_ids.sh")
         return 0
     else:

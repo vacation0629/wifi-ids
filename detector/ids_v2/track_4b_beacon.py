@@ -1,5 +1,5 @@
 """
-Edge Wi-Fi Evil Twin Detection Framework (v2.1.2)
+Edge Wi-Fi Evil Twin Detection Framework (v2.2.0)
 Track 4B: Strict Un-Diluted Timing Jitter & Deep Beacon IE Fingerprinting Analyzer
 """
 
@@ -976,7 +976,7 @@ def run_learn_baseline_cli() -> None:
     """CLI handler for --learn-baseline argument."""
     import argparse
 
-    parser = argparse.ArgumentParser(description="WiFi IDS v2.1.2 Baseline Learner")
+    parser = argparse.ArgumentParser(description="WiFi IDS v2.2.0 Baseline Learner")
     parser.add_argument("--learn-baseline", action="store_true", help="Capture and lock campus IE blueprint")
     parser.add_argument("--db-path", default="detector/wifi_records.db", help="Path to SQLite database")
     parser.add_argument("--profile-name", default="campus_default", help="Blueprint profile identifier")

@@ -1,4 +1,4 @@
-# Edge Wi-Fi Evil Twin Detection Framework (v2.1.2)
+# Edge Wi-Fi Evil Twin Detection Framework (v2.2.0)
 # Core Production Dependencies
 numpy>=1.24.0,<2.0.0
 xgboost>=1.7.0

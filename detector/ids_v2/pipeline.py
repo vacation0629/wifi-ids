@@ -1,5 +1,5 @@
 """
-Edge Wi-Fi Evil Twin Detection Framework (v2.1.2)
+Edge Wi-Fi Evil Twin Detection Framework (v2.2.0)
 Pipeline: Unified Two-Group Wi-Fi Evil Twin Sniffer Pipeline
 """
 
@@ -69,7 +69,7 @@ class PipelineResult:
 
 class WiFiIDSPipeline:
     """
-    Unified Two-Group Wi-Fi Evil Twin Sniffer Pipeline (v2.1.2).
+    Unified Two-Group Wi-Fi Evil Twin Sniffer Pipeline (v2.2.0).
 
     Coordinates:
       - Pre-Stage-0 Frame Subtype Demux (0x0C / 0x0A direct to Track 4A)

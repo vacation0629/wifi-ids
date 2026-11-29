@@ -1,15 +1,15 @@
-# 📡 Kismet + Wi-Fi IDS v2.1.2 Integration Guide
+# 📡 Kismet + Wi-Fi IDS v2.2.0 Integration Guide
 ## Enterprise Wireless Intrusion Detection Architecture for Kali Linux
 
 **Document:** `Document/KISMET_INTEGRATION_GUIDE.md`  
 **Target Platform:** Kali Linux 2024.x+, Debian 12+, Raspberry Pi 4 / Pi 5 (ARM64)  
-**Software Stack:** Kismet (C++ Capture Engine) + Wi-Fi IDS v2.1.2 (AI/ML Hybrid Brain)  
+**Software Stack:** Kismet (C++ Capture Engine) + Wi-Fi IDS v2.2.0 (AI/ML Hybrid Brain)  
 
 ---
 
-## 1. Architectural Synergy: Why Use Kismet with IDS v2.1.2?
+## 1. Architectural Synergy: Why Use Kismet with IDS v2.2.0?
 
-Using Kismet as the physical data collection layer combined with the v2.1.2 Hybrid Risk Engine delivers a carrier-grade wireless intrusion detection system:
+Using Kismet as the physical data collection layer combined with the v2.2.0 Hybrid Risk Engine delivers a carrier-grade wireless intrusion detection system:
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────────────┐
@@ -27,7 +27,7 @@ Using Kismet as the physical data collection layer combined with the v2.1.2 Hybr
                                           │ Live Device JSON Stream (REST API / WebSocket)
                                           ▼
 ┌───────────────────────────────────────────────────────────────────────────────────┐
-│                   WI-FI IDS v2.1.2 - HYBRID RISK PIPELINE                         │
+│                   WI-FI IDS v2.2.0 - HYBRID RISK PIPELINE                         │
 │  • kismet_connector.py: Translates Kismet JSON telemetry to Pipeline Frames       │
 │  • Tier 1: Whitelist Hash Lookup & Physical Integrity (< 0.002 ms)                │
 │  • Tier 2: XGBoost 50-Tree Orthographic Screener (Typos/Homoglyphs)               │
@@ -66,7 +66,7 @@ sudo usermod -aG kismet $USER
 newgrp kismet
 ```
 
-### Step 3: Install Wi-Fi IDS v2.1.2 in Kali venv
+### Step 3: Install Wi-Fi IDS v2.2.0 in Kali venv
 From this project directory, run the automated provisioner:
 
 ```bash
@@ -88,7 +88,7 @@ kismet --no-ncurses -c wlan0
 
 *(Kismet will automatically set `wlan0` into monitor mode, start hopping channels, and host its REST API at `http://localhost:2501`)*
 
-### Step 2: Start Wi-Fi IDS v2.1.2 in Kismet Mode
+### Step 2: Start Wi-Fi IDS v2.2.0 in Kismet Mode
 In a separate terminal (or background service), start the IDS:
 
 ```bash
@@ -98,7 +98,7 @@ In a separate terminal (or background service), start the IDS:
 *Output:*
 ```text
 [*] Activating virtual environment: /home/kali/Rogue wifi/venv
-[*] Initializing Wi-Fi IDS v2.1.2 Pipeline...
+[*] Initializing Wi-Fi IDS v2.2.0 Pipeline...
     SQLite Database : /home/kali/Rogue wifi/detector/wifi_ids_v2.db
     Whitelist Size  : 7 authorized SSIDs
 [+] Live Alert Dashboard active at: http://0.0.0.0:8080
@@ -148,7 +148,7 @@ sudo systemctl start kismet
 ### 2. Configure `/etc/systemd/system/wifi-ids.service`:
 ```ini
 [Unit]
-Description=Wi-Fi IDS v2.1.2 Kismet AI Bridge
+Description=Wi-Fi IDS v2.2.0 Kismet AI Bridge
 After=network.target kismet.service
 Requires=kismet.service
 
@@ -174,7 +174,7 @@ sudo systemctl start wifi-ids
 
 ## 6. Real-Time Telemetry Mapping Reference
 
-| Kismet JSON Field | IDS v2.1.2 Pipeline Field | Behavioral Detection Track |
+| Kismet JSON Field | IDS v2.2.0 Pipeline Field | Behavioral Detection Track |
 | :--- | :--- | :--- |
 | `kismet.device.base.macaddr` | `bssid` | BSSID LRU Cache & Whitelist Pinning |
 | `dot11.device.advertised_ssid_map` | `ssid` | Stage 1 & 2: XGBoost + BGE-small Screener |

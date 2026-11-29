@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Wi-Fi IDS v2.1.2 - Standalone Decoupled SOC Dashboard Server
+Wi-Fi IDS v2.2.0 - Standalone Decoupled SOC Dashboard Server
 Pulls 100% of telemetry, alerts, and access point catalogs directly from SQLite WAL Database.
 Completely decoupled from packet capture engines (Kismet, Scapy, UDP).
 
@@ -212,7 +212,7 @@ HTML_STANDALONE_DASHBOARD = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Wi-Fi IDS v2.1.2 - Live SOC Database Monitor</title>
+<title>Wi-Fi IDS v2.2.0 - Live SOC Database Monitor</title>
 <style>
   :root {
     --bg: #090d16;
@@ -377,7 +377,7 @@ HTML_STANDALONE_DASHBOARD = """<!DOCTYPE html>
 <body>
   <header>
     <div>
-      <h1>🛡️ Wi-Fi IDS v2.1.2 - Live SOC Database Monitor</h1>
+      <h1>🛡️ Wi-Fi IDS v2.2.0 - Live SOC Database Monitor</h1>
       <div style="color: var(--muted); font-size: 12px; margin-top: 4px;">Data Source: Persistent SQLite WAL Database (Pull Model)</div>
     </div>
     <div class="db-badge" id="db-badge">Connecting to SQLite WAL...</div>
@@ -780,7 +780,7 @@ HTML_STANDALONE_DASHBOARD = """<!DOCTYPE html>
 def main():
     global GLOBAL_DB_PATH
 
-    parser = argparse.ArgumentParser(description="Wi-Fi IDS v2.1.2 - Decoupled SOC Dashboard Server (Pulls directly from DB)")
+    parser = argparse.ArgumentParser(description="Wi-Fi IDS v2.2.0 - Decoupled SOC Dashboard Server (Pulls directly from DB)")
     parser.add_argument("--db", type=str, default=DEFAULT_DB_FILE, help="Path to SQLite database file")
     parser.add_argument("--port", "-p", type=int, default=8080, help="Web server port (default: 8080)")
 
@@ -788,7 +788,7 @@ def main():
     GLOBAL_DB_PATH = os.path.abspath(args.db)
 
     print("=" * 70)
-    print("  🛡️ Wi-Fi IDS v2.1.2 - Standalone SOC Dashboard Server")
+    print("  🛡️ Wi-Fi IDS v2.2.0 - Standalone SOC Dashboard Server")
     print("=" * 70)
     print(f"  Target Database : {GLOBAL_DB_PATH}")
     print(f"  Database Exists : {os.path.exists(GLOBAL_DB_PATH)}")

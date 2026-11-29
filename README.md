@@ -1,4 +1,4 @@
-# 🛡️ Edge Wi-Fi Evil Twin & Rogue AP Detection Framework (v2.1.2)
+# 🛡️ Edge Wi-Fi Evil Twin & Rogue AP Detection Framework (v2.2.0)
 ### Carrier-Grade Wireless Intrusion Detection for Raspberry Pi 4/5 & Kali Linux
 
 [![Platform](https://img.shields.io/badge/Platform-Raspberry%20Pi%204%2F5%20%7C%20Kali%20Linux%20ARM64%2Fx86__64-blue.svg)](#)
@@ -11,7 +11,7 @@
 
 ## 1. System Overview
 
-**Wi-Fi IDS v2.1.2** is a production-grade, low-overhead Wireless Intrusion Detection System (WIDS) designed to detect **Evil Twin APs, Wi-Fi Pineapples, Karma attacks, deauthentication floods, and orthographic homoglyph lures** on edge hardware (Raspberry Pi 4 / 5, embedded Kali Linux nodes).
+**Wi-Fi IDS v2.2.0** is a production-grade, low-overhead Wireless Intrusion Detection System (WIDS) designed to detect **Evil Twin APs, Wi-Fi Pineapples, Karma attacks, deauthentication floods, and orthographic homoglyph lures** on edge hardware (Raspberry Pi 4 / 5, embedded Kali Linux nodes).
 
 By combining **Kismet's wire-speed C++ RF capture** with a multi-tiered **AI/ML risk pipeline** and an in-memory SQLite WAL database, the engine operates 24/7 without cloud dependency and with an active RAM footprint under **40 MB**.
 
@@ -35,7 +35,7 @@ By combining **Kismet's wire-speed C++ RF capture** with a multi-tiered **AI/ML 
                                           │ Live Device JSON Stream
                                           ▼
 ┌───────────────────────────────────────────────────────────────────────────────────┐
-│                   WI-FI IDS v2.1.2 - HYBRID RISK PIPELINE                         │
+│                   WI-FI IDS v2.2.0 - HYBRID RISK PIPELINE                         │
 │  • Stage 0: Deauth & Disassociation Ingress Demultiplexer (Addr3 routing)         │
 │  • Tier 1: Whitelist Hash Lookup & Physical Integrity Check (< 0.002 ms)          │
 │  • Tier 2: 50-Tree XGBoost Orthographic Screener (Homoglyphs/Typos/Mutations)     │
@@ -206,8 +206,8 @@ python3 -m unittest discover -s tests/test_ids_v2 -p "test_*.py"
 
 ## 8. Detailed Specifications & Reference Documents
 
-* [WiFi IDS Architecture Spec v2.1.2](file:///d:/Antigravity%20Project/Rogue%20wifi/Document/WiFi_IDS_Framework_v2.1.2/WiFi_IDS_Arch_Spec_v2.1.2.md)
-* [WiFi IDS Batching & Persistence Spec v2.1.2](file:///d:/Antigravity%20Project/Rogue%20wifi/Document/WiFi_IDS_Framework_v2.1.2/WiFi_IDS_Batching_Spec_v2.1.2.md)
+* [WiFi IDS Architecture Spec v2.2.0](file:///d:/Antigravity%20Project/Rogue%20wifi/Document/WiFi_IDS_Framework_v2.1.2/WiFi_IDS_Arch_Spec_v2.2.0.md)
+* [WiFi IDS Batching & Persistence Spec v2.2.0](file:///d:/Antigravity%20Project/Rogue%20wifi/Document/WiFi_IDS_Framework_v2.1.2/WiFi_IDS_Batching_Spec_v2.2.0.md)
 * [Kismet Integration Guide](file:///d:/Antigravity%20Project/Rogue%20wifi/Document/KISMET_INTEGRATION_GUIDE.md)
 * [Kali Linux Virtual Environment Guide](file:///d:/Antigravity%20Project/Rogue%20wifi/Document/KALI_VENV_DEPLOYMENT_GUIDE.md)
-* [v2.1.2 Changelog](file:///d:/Antigravity%20Project/Rogue%20wifi/Document/WiFi_IDS_Framework_v2.1.2/WiFi_IDS_CHANGELOG_v2.1.2.md)
+* [v2.2.0 Changelog](file:///d:/Antigravity%20Project/Rogue%20wifi/Document/WiFi_IDS_Framework_v2.1.2/WiFi_IDS_CHANGELOG_v2.2.0.md)

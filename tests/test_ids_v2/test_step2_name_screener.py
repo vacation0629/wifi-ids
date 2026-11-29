@@ -1,5 +1,5 @@
 """
-Step 2 Unit Test Harness: Adaptive AI Name Screener & Dynamic Stage 2.5 Gatekeeper (v2.1.2)
+Step 2 Unit Test Harness: Adaptive AI Name Screener & Dynamic Stage 2.5 Gatekeeper (v2.2.0)
 Verifies:
 - Check 2.1: First send Free_Campus_WiFi as WPA2-PSK, then send Free_Campus_WiFi as OPEN;
   verify ssid_catalog.bge_cos_clean was NOT poisoned to 0.0 and the OPEN beacon triggers Stage 2.5 = True.

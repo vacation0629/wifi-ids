@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Edge Wi-Fi Evil Twin Detection Framework (v2.1.2)
+Edge Wi-Fi Evil Twin Detection Framework (v2.2.0)
 Kismet REST & Streaming Live Bridge for Kali Linux
-Connects Kismet wireless capture server to Wi-Fi IDS v2.1.2 Pipeline:
+Connects Kismet wireless capture server to Wi-Fi IDS v2.2.0 Pipeline:
 - Subscribes to live dot11 AP devices via Kismet REST API
 - Parses BSSID, SSID, Beacon IEs, Channels, RSSI, Sequence, TSF, Encryption
 - Detects Deauth flood bursts tracked by Kismet
-- Translates Kismet telemetry into v2.1.2 pipeline frames in real-time
+- Translates Kismet telemetry into v2.2.0 pipeline frames in real-time
 """
 
 import os
@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 
 class KismetBridge:
     """
-    Bridge connecting a running Kismet server to WiFiIDSPipeline (v2.1.2).
+    Bridge connecting a running Kismet server to WiFiIDSPipeline (v2.2.0).
     """
 
     def __init__(
@@ -94,7 +94,7 @@ class KismetBridge:
 
     def map_kismet_device_to_frame(self, device: Dict[str, Any]) -> Tuple[Dict[str, Any], int]:
         """
-        Maps a Kismet phy-IEEE802.11 device dictionary into a v2.1.2 pipeline frame dict.
+        Maps a Kismet phy-IEEE802.11 device dictionary into a v2.2.0 pipeline frame dict.
         Returns: (frame_dict, deauth_delta)
         """
         bssid = device.get("kismet.device.base.macaddr", "").strip()
@@ -214,7 +214,7 @@ class KismetBridge:
 
     def poll_kismet_devices(self) -> int:
         """
-        Polls Kismet REST API for updated 802.11 APs and feeds them into v2.1.2 Pipeline.
+        Polls Kismet REST API for updated 802.11 APs and feeds them into v2.2.0 Pipeline.
         """
         if requests is None:
             return 0
@@ -272,7 +272,7 @@ class KismetBridge:
                 if not frame_meta.pop("_has_beacon_info", True):
                     continue
 
-                # 2. Feed AP beacon frame into v2.1.2 Pipeline
+                # 2. Feed AP beacon frame into v2.2.0 Pipeline
                 res = self.pipeline.process_frame(frame_meta)
                 count += 1
                 self.processed_devices_count += 1

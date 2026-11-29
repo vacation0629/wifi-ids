@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Wi-Fi IDS v2.1.2 - Score Criteria Detail Dashboard (Port 8081)
+Wi-Fi IDS v2.2.0 - Score Criteria Detail Dashboard (Port 8081)
 Reads SQLite WAL database (bssid_devices, ssid_catalog, bssid_risk_details)
 and displays exact Master Hybrid Risk Scoring criteria met per AP.
 """
@@ -104,7 +104,7 @@ class CriteriaDashboardHandler(BaseHTTPRequestHandler):
         if self.path == "/api/status":
             status = {
                 "running": True,
-                "version": "2.1.2-criteria",
+                "version": "2.2.0-criteria",
                 "db_path": db_path,
                 "db_connected": False,
                 "high_threats": 0,
@@ -256,7 +256,7 @@ HTML_CRITERIA_DASHBOARD = r"""<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Wi-Fi IDS v2.1.2 - Risk Score Criteria Inspector (:8081)</title>
+<title>Wi-Fi IDS v2.2.0 - Risk Score Criteria Inspector (:8081)</title>
 <style>
   :root {
     --bg: #090d16;
@@ -366,7 +366,7 @@ HTML_CRITERIA_DASHBOARD = r"""<!DOCTYPE html>
 <body>
   <header>
     <div>
-      <h1>🔎 Wi-Fi IDS v2.1.2 — Risk Score Criteria Breakdown</h1>
+      <h1>🔎 Wi-Fi IDS v2.2.0 — Risk Score Criteria Breakdown</h1>
       <div style="color: var(--muted); font-size: 12px; margin-top: 3px;">Click any AP row to inspect exact Floors, Additive Points, Embedding Screening &amp; Track 4A/4B triggers</div>
     </div>
     <div class="header-right">
@@ -889,7 +889,7 @@ HTML_CRITERIA_DASHBOARD = r"""<!DOCTYPE html>
 
 def main():
     global GLOBAL_DB_PATH
-    parser = argparse.ArgumentParser(description="Wi-Fi IDS v2.1.2 - Risk Score Criteria Breakdown Dashboard (:8081)")
+    parser = argparse.ArgumentParser(description="Wi-Fi IDS v2.2.0 - Risk Score Criteria Breakdown Dashboard (:8081)")
     parser.add_argument("--db", type=str, default=DEFAULT_DB_FILE, help="Path to SQLite database file")
     parser.add_argument("--port", "-p", type=int, default=8081, help="Web server port (default: 8081)")
     args = parser.parse_args()

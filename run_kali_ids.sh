@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Edge Wi-Fi Evil Twin Detection Framework (v2.1.2)
+# Edge Wi-Fi Evil Twin Detection Framework (v2.2.0)
 # Production Service Launcher for Kali Linux
 # ==============================================================================
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Edge Wi-Fi Evil Twin Detection Framework (v2.1.2)
+Edge Wi-Fi Evil Twin Detection Framework (v2.2.0)
 Production Service Daemon for Kali Linux
 Supports:
 1. UDP Socket Listener (Port 5555) for Virtual / Docker Simulation Labs
@@ -117,7 +117,7 @@ class IDSWebHandler(BaseHTTPRequestHandler):
             db_path = DAEMON_INSTANCE.db_path if DAEMON_INSTANCE else DEFAULT_DB_PATH
             status = {
                 "running": True,
-                "version": "2.1.2",
+                "version": "2.2.0",
                 "mode": DAEMON_INSTANCE.mode if DAEMON_INSTANCE else "unknown",
                 "interface": DAEMON_INSTANCE.interface if DAEMON_INSTANCE else "none",
                 "db_path": db_path,
@@ -245,7 +245,7 @@ HTML_DASHBOARD = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Wi-Fi IDS v2.1.2 - Kali Live SOC Dashboard</title>
+<title>Wi-Fi IDS v2.2.0 - Kali Live SOC Dashboard</title>
 <style>
   :root {
     --bg: #090d16;
@@ -286,7 +286,7 @@ HTML_DASHBOARD = """<!DOCTYPE html>
 </style>
 </head>
 <body>
-  <h1>🛡️ Wi-Fi IDS v2.1.2 - Kali SOC Monitor</h1>
+  <h1>🛡️ Wi-Fi IDS v2.2.0 - Kali SOC Monitor</h1>
   <div class="subtitle">Edge Wi-Fi Evil Twin & Rogue AP Real-Time Behavioral Threat Detection</div>
 
   <div class="metrics">
@@ -440,7 +440,7 @@ class KaliIDSDaemon:
 
         # Initialize Pipeline
         self.db_path = db_path or os.path.join(SCRIPT_DIR, "wifi_ids_v2.db")
-        print(f"[*] Initializing Wi-Fi IDS v2.1.2 Pipeline...")
+        print(f"[*] Initializing Wi-Fi IDS v2.2.0 Pipeline...")
         print(f"    SQLite Database : {self.db_path}")
         print(f"    Whitelist Size  : {len(whitelist)} authorized SSIDs")
 
@@ -505,7 +505,7 @@ class KaliIDSDaemon:
             print(f"[!] Live sniffing terminated with error: {e}")
 
     def process_incoming_packet(self, frame_or_bytes):
-        """Processes frame through v2.1.2 Pipeline and updates telemetry."""
+        """Processes frame through v2.2.0 Pipeline and updates telemetry."""
         self.frames_count += 1
         try:
             res = self.pipeline.process_frame(frame_or_bytes)
@@ -604,7 +604,7 @@ def handle_signals(signum, frame):
 def main():
     global DAEMON_INSTANCE
 
-    parser = argparse.ArgumentParser(description="Wi-Fi IDS v2.1.2 Production Service Daemon for Kali Linux")
+    parser = argparse.ArgumentParser(description="Wi-Fi IDS v2.2.0 Production Service Daemon for Kali Linux")
     parser.add_argument("--mode", choices=["udp", "live", "kismet", "dashboard", "test"], default="udp", help="Operation mode: 'udp' (port 5555), 'live' (monitor card), 'kismet' (Kismet REST), 'dashboard' (DB pull only), 'test'")
     parser.add_argument("--interface", "-i", type=str, default=None, help="Monitor interface name for live mode (e.g. wlan0mon)")
     parser.add_argument("--port", "-p", type=int, default=5555, help="UDP listening port (default: 5555)")

@@ -1,5 +1,5 @@
 [Unit]
-Description=Wi-Fi Evil Twin & Rogue AP Intrusion Detection System (v2.1.2)
+Description=Wi-Fi Evil Twin & Rogue AP Intrusion Detection System (v2.2.0)
 After=network.target network-online.target
 
 [Service]

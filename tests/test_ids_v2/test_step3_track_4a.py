@@ -1,5 +1,5 @@
 """
-Step 3 Unit Test Harness: Track 4A Stateful Active RF Tracker & Demux (v2.1.2)
+Step 3 Unit Test Harness: Track 4A Stateful Active RF Tracker & Demux (v2.2.0)
 Verifies:
 - Check 3.1: Clone a whitelisted BSSID on a second Tag 3 channel; verify Stage 0 routes it to Track 4A and triggers HIGH (+70 pts).
 - Check 3.2: Move a single BSSID from Tag 3 Ch 6 to Ch 1 (one-way); verify Ch 6 expires after 15s and primary_channel updates to 1 with 0 pts.

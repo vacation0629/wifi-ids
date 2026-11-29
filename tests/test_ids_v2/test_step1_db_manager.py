@@ -1,5 +1,5 @@
 """
-Step 1 Unit Test Harness: Configuration & Database Manager (v2.1.2)
+Step 1 Unit Test Harness: Configuration & Database Manager (v2.2.0)
 Verifies:
 - Check 1.1: Simulate 500 beacons/sec (LOW); verify <= 4 commits in 10s.
 - Check 1.2: Trigger 1 single LOW -> HIGH alert; verify < 10 ms immediate commit.

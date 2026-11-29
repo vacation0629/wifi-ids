@@ -1,5 +1,5 @@
 """
-Edge Wi-Fi Evil Twin Detection Framework (v2.1.2)
+Edge Wi-Fi Evil Twin Detection Framework (v2.2.0)
 Track 4A: Pre-Stage-0 Frame Demultiplexer & Stateful Active RF State Tracker
 """
 
@@ -136,7 +136,7 @@ class Track4AResult:
 
 class Track4AStateTracker:
     """
-    Track 4A: Pre-Stage-0 Ingress Router & Stateful Active RF State Tracker (v2.1.2).
+    Track 4A: Pre-Stage-0 Ingress Router & Stateful Active RF State Tracker (v2.2.0).
 
     Core Capabilities:
     1. Pre-Stage-0 Management Demultiplexer & Deauth Counter:

@@ -1,5 +1,5 @@
 """
-Edge Wi-Fi Evil Twin Detection Framework (v2.1.2)
+Edge Wi-Fi Evil Twin Detection Framework (v2.2.0)
 Stage 1 & 2: Work-Conserving Adaptive AI Name Screener & Dynamic Stage 2.5 Gatekeeper
 """
 
@@ -387,7 +387,7 @@ class WorkConservingAIQueue:
 
 class CampusNameScreener:
     """
-    Stage 1 & Stage 2 Adaptive AI Name Screener (v2.1.2).
+    Stage 1 & Stage 2 Adaptive AI Name Screener (v2.2.0).
     - 13-feature lexical extractor from ssid_feature_framework.
     - 50-tree XGBoost classifier (loaded or trained on startup).
     - FastEmbed BAAI/bge-small-en-v1.5 text embeddings (384-dimensional).

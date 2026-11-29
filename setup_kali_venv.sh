@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Edge Wi-Fi Evil Twin Detection Framework (v2.1.2)
+# Edge Wi-Fi Evil Twin Detection Framework (v2.2.0)
 # Turnkey Virtual Environment Provisioner for Kali Linux (ARM64 / x86_64)
 # ==============================================================================
 
@@ -11,7 +11,7 @@ VENV_DIR="${VENV_DIR:-${SCRIPT_DIR}/venv}"
 REQUIREMENTS_FILE="${SCRIPT_DIR}/detector/requirements-kali.txt"
 
 echo "======================================================================"
-echo "  🚀 Wi-Fi IDS v2.1.2 - Kali Linux Virtual Environment Setup"
+echo "  🚀 Wi-Fi IDS v2.2.0 - Kali Linux Virtual Environment Setup"
 echo "======================================================================"
 echo "Target Directory : ${SCRIPT_DIR}"
 echo "Venv Destination : ${VENV_DIR}"

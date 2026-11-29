@@ -1,5 +1,5 @@
 """
-Edge Wi-Fi Evil Twin Detection Framework (v2.1.2)
+Edge Wi-Fi Evil Twin Detection Framework (v2.2.0)
 Stage 5: Master Hybrid Risk Scoring Engine (0–100 Scale) & Alert Gatekeeper
 """
 
@@ -40,7 +40,7 @@ from detector.ids_v2.track_4b_beacon import (
 
 logger = logging.getLogger(__name__)
 
-# Master Risk Scoring Table Constants (v2.1.2)
+# Master Risk Scoring Table Constants (v2.2.0)
 FLOOR_DEAUTH_STORM: int = SCORE_FLOOR_DEAUTH_FLOOD               # 75 pts (Rank 1: Floor HIGH)
 FLOOR_SAME_CHANNEL_COLLISION: int = SCORE_FLOOR_SAME_CHANNEL_COLLISION # 75 pts (Rank 1: Floor HIGH)
 FLOOR_MULTI_CHANNEL_CLONE: int = SCORE_FLOOR_MULTI_CHANNEL_CLONE     # 70 pts (Rank 2: Floor HIGH)
@@ -91,7 +91,7 @@ class RiskAssessment:
 
 class HybridRiskEngine:
     """
-    Master Hybrid Risk Scoring Engine (0–100 Scale, v2.1.2).
+    Master Hybrid Risk Scoring Engine (0–100 Scale, v2.2.0).
 
     Ranks and Floors from Master Risk Scoring Table:
       1. Deauth Storm (>=15/10s or >=30/60s) / Same-Ch Collision: Floor HIGH (75 pts)
