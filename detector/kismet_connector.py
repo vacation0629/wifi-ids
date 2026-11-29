@@ -99,25 +99,43 @@ class KismetBridge:
         """
         bssid = device.get("kismet.device.base.macaddr", "").strip()
         
-        # SSID Resolution (Kismet stores advertised SSIDs in dot11 sub-dictionary)
-        ssid = device.get("kismet.device.base.name", "")
-        dot11 = device.get("dot11.device", {})
-        
-        adv_ssid_map = dot11.get("dot11.device.advertised_ssid_map", [])
-        if isinstance(adv_ssid_map, list) and adv_ssid_map:
-            # First advertised SSID
-            first_entry = adv_ssid_map[0]
-            if isinstance(first_entry, dict) and "dot11.advertisedssid.ssid" in first_entry:
-                candidate_ssid = first_entry["dot11.advertisedssid.ssid"]
-                if candidate_ssid:
-                    ssid = candidate_ssid
-        elif isinstance(adv_ssid_map, dict) and adv_ssid_map:
-            for _, val in adv_ssid_map.items():
-                if isinstance(val, dict) and "dot11.advertisedssid.ssid" in val:
-                    candidate_ssid = val["dot11.advertisedssid.ssid"]
-                    if candidate_ssid:
-                        ssid = candidate_ssid
-                        break
+        # SSID Resolution (Cases 1 & 2: skip pre-beacon empty APs; normalize cloaked MAC-as-SSID to "")
+        base_name = (device.get("kismet.device.base.name") or "").strip()
+        dot11 = device.get("dot11.device", {}) or {}
+        adv_ssid_map = dot11.get("dot11.device.advertised_ssid_map") or []
+        resp_ssid_map = dot11.get("dot11.device.responded_ssid_map") or []
+
+        primary_adv = dot11.get("dot11.device.last_beaconed_ssid_record") or {}
+        if not isinstance(primary_adv, dict) or not primary_adv:
+            if isinstance(adv_ssid_map, list) and adv_ssid_map and isinstance(adv_ssid_map[0], dict):
+                primary_adv = adv_ssid_map[0]
+            elif isinstance(adv_ssid_map, dict) and adv_ssid_map:
+                primary_adv = next((v for v in adv_ssid_map.values() if isinstance(v, dict)), {})
+            else:
+                primary_adv = {}
+
+        def _extract_nonempty_ssid(container):
+            entries = container if isinstance(container, list) else (list(container.values()) if isinstance(container, dict) else [])
+            for entry in entries:
+                if isinstance(entry, dict):
+                    s = (entry.get("dot11.advertisedssid.ssid") or "").replace("\x00", "")
+                    if s.strip():
+                        return s
+            return ""
+
+        ssid = _extract_nonempty_ssid(adv_ssid_map)
+        if not ssid and isinstance(primary_adv, dict):
+            cand = (primary_adv.get("dot11.advertisedssid.ssid") or "").replace("\x00", "")
+            if cand.strip():
+                ssid = cand
+        if not ssid:
+            # Case 2b: Check Probe Responses in case a client revealed a cloaked AP's SSID
+            ssid = _extract_nonempty_ssid(resp_ssid_map)
+        if not ssid and base_name and base_name.lower() != bssid.lower():
+            # Case 2a: Ignore Kismet's MAC-as-name fallback on cloaked APs
+            ssid = device.get("kismet.device.base.name") or ""
+
+        has_beacon_info = bool(primary_adv or adv_ssid_map or resp_ssid_map or (base_name and base_name.lower() != bssid.lower()))
 
         # Radio channel vs Tag 3 beacon declared channel
         radio_channel = device.get("kismet.device.base.channel", 1)
@@ -126,26 +144,43 @@ class KismetBridge:
         except (ValueError, TypeError):
             radio_channel = 1
 
-        beacon_channel = dot11.get("dot11.device.beacon_channel", radio_channel)
+        beacon_channel = dot11.get("dot11.device.beacon_channel")
+        if not beacon_channel:
+            beacon_channel = primary_adv.get("dot11.advertisedssid.channel")
         try:
-            tag3_channel = int(beacon_channel)
+            tag3_channel = int(beacon_channel) if beacon_channel else radio_channel
+            if tag3_channel <= 0:
+                tag3_channel = radio_channel
         except (ValueError, TypeError):
             tag3_channel = radio_channel
 
-        # Signal RSSI
+        # Kismet base.channel tracks last observed packet sub-channel (e.g. Ch 52/56/60/64 on HT80);
+        # avoid false Tag 3 spoof alerts when radio_channel is within the AP's own 5 GHz wide channel.
+        ht_mode = str(primary_adv.get("dot11.advertisedssid.ht_mode") or "").upper()
+        if tag3_channel >= 36 and radio_channel >= 36 and radio_channel != tag3_channel:
+            if ("80" in ht_mode or "160" in ht_mode) and abs(radio_channel - tag3_channel) <= 12:
+                radio_channel = tag3_channel
+            elif "40" in ht_mode and abs(radio_channel - tag3_channel) <= 4:
+                radio_channel = tag3_channel
+
+        # Signal RSSI (Kismet 2025.09 uses last_signal; older versions use last_signal_dbm)
         signal_data = device.get("kismet.device.base.signal", {})
-        rssi = signal_data.get("kismet.common.signal.last_signal_dbm", -65)
+        raw_rssi = signal_data.get("kismet.common.signal.last_signal_dbm")
+        if raw_rssi is None or raw_rssi == 0:
+            raw_rssi = signal_data.get("kismet.common.signal.last_signal")
         try:
-            rssi = int(rssi)
+            rssi = int(raw_rssi)
+            if rssi >= 0:
+                rssi = -255
         except (ValueError, TypeError):
-            rssi = -65
+            rssi = -255
 
         # Sequence and Timestamp
         seq_num = dot11.get("dot11.device.last_seq", 0)
         tsf_timestamp = dot11.get("dot11.device.last_beacon_timestamp", 0)
 
-        # Encryption Type
-        crypt = device.get("kismet.device.base.crypt", "")
+        # Encryption Type (Kismet 2025.09 often leaves base.crypt empty and populates crypt_string)
+        crypt = device.get("kismet.device.base.crypt") or primary_adv.get("dot11.advertisedssid.crypt_string", "")
         enc_type = "OPEN"
         if "WPA3" in crypt:
             enc_type = "WPA3-SAE"
@@ -173,6 +208,7 @@ class KismetBridge:
             "tsf_timestamp": int(tsf_timestamp),
             "rssi": rssi,
             "encryption_type": enc_type,
+            "_has_beacon_info": has_beacon_info,
         }
         return frame, deauth_delta
 
@@ -184,11 +220,11 @@ class KismetBridge:
             return 0
 
         # Endpoint 1: Incremental updates via /devices/last-time/{ts}/devices.json
-        # Endpoint 2: Complete AP view via /devices/views/phydot11_access_points.json
+        # Endpoint 2: Complete AP view via /devices/views/phydot11_accesspoints/devices.json
         if self.last_poll_ts > 0:
             url = f"{self.kismet_url}/devices/last-time/{self.last_poll_ts}/devices.json"
         else:
-            url = f"{self.kismet_url}/devices/views/phydot11_access_points.json"
+            url = f"{self.kismet_url}/devices/views/phydot11_accesspoints/devices.json"
 
         try:
             now_ts = int(time.time())
@@ -211,9 +247,12 @@ class KismetBridge:
 
             count = 0
             for d in devices:
-                # Filter strictly for 802.11 Wi-Fi devices
+                # Filter strictly for 802.11 Access Points (skip Wi-Fi Client / Bridged / Device)
                 phy = d.get("kismet.device.base.phyname", "")
                 if phy and "802.11" not in phy and "IEEE802.11" not in phy:
+                    continue
+                dev_type = d.get("kismet.device.base.type", "")
+                if dev_type not in ("Wi-Fi AP", "Wi-Fi WDS AP"):
                     continue
 
                 frame_meta, deauth_delta = self.map_kismet_device_to_frame(d)
@@ -228,6 +267,10 @@ class KismetBridge:
                             "bssid": frame_meta["bssid"],
                             "channel": frame_meta["radio_channel"]
                         })
+
+                # Case 1: Skip APs where Kismet has not decoded a beacon/SSID record yet
+                if not frame_meta.pop("_has_beacon_info", True):
+                    continue
 
                 # 2. Feed AP beacon frame into v2.1.2 Pipeline
                 res = self.pipeline.process_frame(frame_meta)

@@ -145,7 +145,7 @@ class WiFiIDSPipeline:
             "radio_channel": 1,
             "seq_num": 0,
             "tsf_timestamp": 0,
-            "rssi": -60,
+            "rssi": -255,
             "encryption_type": "OPEN",
             "raw_features": {},
         }
@@ -249,7 +249,8 @@ class WiFiIDSPipeline:
                 meta["raw_features"] = feats
                 if not meta["ssid"] and feats.get("ssid"):
                     meta["ssid"] = feats["ssid"]
-                meta["encryption_type"] = feats.get("encryption_type", "OPEN")
+                feat_enc = feats.get("encryption_type", "OPEN")
+                meta["encryption_type"] = (frame.get("encryption_type") or feat_enc) if feat_enc == "OPEN" else feat_enc
             return meta
 
         # ---------------------------------------------------------------------
@@ -318,7 +319,7 @@ class WiFiIDSPipeline:
         meta["radio_channel"] = getattr(frame, "radio_channel", meta["tag3_channel"])
         meta["seq_num"] = getattr(frame, "seq_num", getattr(frame, "seq", 0))
         meta["tsf_timestamp"] = getattr(frame, "tsf_timestamp", getattr(frame, "tsf", 0))
-        meta["rssi"] = getattr(frame, "rssi", -60)
+        meta["rssi"] = getattr(frame, "rssi", -255)
         feats = extract_beacon_features(frame)
         meta["raw_features"] = feats
         meta["encryption_type"] = feats.get("encryption_type", getattr(frame, "encryption_type", "OPEN"))
@@ -437,6 +438,7 @@ class WiFiIDSPipeline:
                     is_mutated=0,
                     first_seen_ts=now_ts,
                     last_seen_ts=now_ts,
+                    last_rssi=rssi if rssi is not None else -255,
                     primary_channel=tag3_ch,
                     encryption_type=enc_type,
                     active_channels_map={tag3_ch: now_ts},
@@ -447,17 +449,24 @@ class WiFiIDSPipeline:
                     bssid_state.is_whitelisted = 1
                 bssid_state.last_seen_ts = now_ts
                 bssid_state.encryption_type = enc_type
+                if rssi is not None and rssi > -255 and bssid_state.last_rssi != rssi:
+                    bssid_state.last_rssi = rssi
+                    self.db_manager.put_bssid(bssid_state)
 
-                # Option M2: BSSID Name Mutation Check
-                if bssid_state.current_ssid and bssid_state.current_ssid != ssid:
+                # Option M2: BSSID Name Mutation Check (Option A: ignore empty SSID frames)
+                if bssid_state.current_ssid and ssid and bssid_state.current_ssid != ssid:
                     is_mutated = True
                     bssid_state.is_mutated = 1
                     bssid_state.current_ssid = ssid
                     self.db_manager.put_bssid(bssid_state)
                 else:
                     is_mutated = bool(bssid_state.is_mutated)
-                    if not bssid_state.current_ssid:
+                    if not bssid_state.current_ssid and ssid:
                         bssid_state.current_ssid = ssid
+                        self.db_manager.put_bssid(bssid_state)
+                    elif not ssid and bssid_state.current_ssid:
+                        # Preserve known SSID instead of overwriting with "" in risk_engine
+                        ssid = bssid_state.current_ssid
 
             # =================================================================
             # Step 3: Stage 0 Whitelisted AP Integrity Check (Point 1 Fix)

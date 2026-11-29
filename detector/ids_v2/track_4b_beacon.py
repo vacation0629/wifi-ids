@@ -574,6 +574,9 @@ class Track4BBeaconAnalyzer:
 
         Returns: (is_volatile, delta_rssi, logging_mode)
         """
+        if curr_rssi is None or curr_rssi <= -255:
+            return False, 0.0, "INFREQUENT"
+
         b_norm = self._normalize_bssid(bssid)
         with self._lock:
             prev_rssi = self._rssi_history.get(b_norm)
@@ -582,7 +585,7 @@ class Track4BBeaconAnalyzer:
             # Static RSSI Gating (Gate only, 0 pts)
             logging_mode = "FULL_FRAME" if curr_rssi >= self.RSSI_GATE_THRESHOLD else "INFREQUENT"
 
-            if prev_rssi is None or prev_rssi == -100:
+            if prev_rssi is None or prev_rssi <= -255:
                 return False, 0.0, logging_mode
 
             delta_rssi = float(abs(curr_rssi - prev_rssi))

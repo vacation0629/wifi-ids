@@ -25,3 +25,8 @@ env/
 # Antigravity artifacts & transcripts
 .gemini/
 .system_generated/
+
+# Kismet captures & SQLite WAL sidecars
+*.kismet*
+*.db-wal
+*.db-shm

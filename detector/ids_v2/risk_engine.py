@@ -492,6 +492,40 @@ class HybridRiskEngine:
             if track_4a_result is not None:
                 bssid_state.primary_channel = track_4a_result.primary_channel
 
+            # Persist score criteria breakdown for detail dashboard
+            details_payload = {
+                "final_score": assessment.risk_score,
+                "risk_tier": assessment.risk_tier,
+                "effective_floor": assessment.effective_floor,
+                "raw_accumulated_score": assessment.raw_accumulated_score,
+                "applied_floors": [{"name": k, "points": v} for k, v in assessment.applied_floors],
+                "applied_points": [{"name": k, "points": v} for k, v in assessment.applied_points],
+                "reasons": list(assessment.reasons),
+                "is_whitelisted": bool(assessment.is_whitelisted),
+                "is_exact_whitelist": bool(assessment.is_exact_whitelist),
+                "is_sister_ssid": bool(assessment.is_sister_ssid),
+                "is_mutated": bool(is_mutated or bssid_state.is_mutated),
+                "is_suspicious_name": bool(is_suspicious_name),
+                "uptime_seconds": round(float(assessment.uptime_seconds), 1),
+                "primary_channel": bssid_state.primary_channel,
+                "ie_match_status": bssid_state.ie_match_status,
+                "rssi_volatility_db": round(float(bssid_state.rssi_volatility_db or 0.0), 1),
+                "track_4a": {
+                    "anomaly_type": track_4a_result.anomaly_type,
+                    "deauth_10s": track_4a_result.deauth_count_10s,
+                    "deauth_60s": track_4a_result.deauth_count_60s,
+                    "active_channels": list(track_4a_result.active_channels),
+                    "details": getattr(track_4a_result, "details", {}),
+                } if track_4a_result is not None else None,
+                "track_4b": {
+                    "anomaly_types": list(track_4b_result.anomaly_types),
+                    "sample_error_ms": round(float(track_4b_result.sample_error_ms or 0.0), 2),
+                    "rssi_delta": round(float(track_4b_result.rssi_delta or 0.0), 1),
+                    "ie_match_status": track_4b_result.ie_match_status,
+                } if track_4b_result is not None else None,
+            }
+            self.db_manager.put_risk_details(bssid, details_payload)
+
             # Coalesced Instant Alert Bypass persistence
             commit_before = self.db_manager.commit_count
             self.db_manager.record_bssid_update(

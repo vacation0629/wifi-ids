@@ -44,7 +44,7 @@ class BSSIDState:
     active_channels_map: Dict[int, float] = field(default_factory=dict)  # {tag3_ch: last_seen_ts} (15s window)
     first_seen_ts: float = 0.0
     last_seen_ts: float = 0.0
-    last_rssi: int = -100
+    last_rssi: int = -255
     rssi_volatility_db: float = 0.0
     primary_channel: int = 1
     encryption_type: str = "OPEN"
@@ -108,6 +108,7 @@ class BatchDatabaseManager:
 
         self.new_ssid_queue: Dict[str, Tuple] = {}
         self.dirty_bssids: Set[str] = set()
+        self.dirty_risk_details: Dict[str, Tuple[str, str, float]] = {}
         self.pending_behavior_logs: List[Tuple] = []
 
         self.urgent_flush_pending: bool = False
@@ -190,6 +191,15 @@ class BatchDatabaseManager:
                     channel_anomaly_type TEXT,
                     ssid_mutated INTEGER,
                     raw_ie_fingerprint TEXT
+                );"""
+            )
+
+            # 5. bssid_risk_details (Score criteria breakdown for dashboard :8081)
+            self.conn.execute(
+                """CREATE TABLE IF NOT EXISTS bssid_risk_details (
+                    bssid TEXT PRIMARY KEY,
+                    details_json TEXT,
+                    updated_at REAL
                 );"""
             )
             self.conn.execute(
@@ -342,6 +352,11 @@ class BatchDatabaseManager:
 
             self.dirty_bssids.add(state.bssid)
 
+    def put_risk_details(self, bssid: str, details: Dict) -> None:
+        """Queues per-BSSID score criteria breakdown JSON for batch WAL persistence."""
+        with self._lock:
+            self.dirty_risk_details[bssid] = (bssid, json.dumps(details), time.time())
+
     def record_bssid_update(self, state: BSSIDState, prev_tier: str, now_mono: Optional[float] = None) -> None:
         """
         Updates bounded LRU RAM state and executes Coalesced Instant Alert Bypass.
@@ -399,7 +414,7 @@ class BatchDatabaseManager:
                 self.reload_whitelist_into_ram()
                 self.last_data_version = curr_ver
 
-            if not (force or self.urgent_flush_pending or self.new_ssid_queue or self.dirty_bssids or self.pending_behavior_logs):
+            if not (force or self.urgent_flush_pending or self.new_ssid_queue or self.dirty_bssids or self.dirty_risk_details or self.pending_behavior_logs):
                 if now_mono is None:
                     now_mono = time.monotonic()
                 self.last_flush_ts = now_mono
@@ -461,6 +476,17 @@ class BatchDatabaseManager:
                         self.pending_behavior_logs,
                     )
                     self.pending_behavior_logs.clear()
+
+                if self.dirty_risk_details:
+                    self.conn.executemany(
+                        """INSERT INTO bssid_risk_details (bssid, details_json, updated_at)
+                           VALUES (?, ?, ?)
+                           ON CONFLICT(bssid) DO UPDATE SET
+                               details_json=excluded.details_json,
+                               updated_at=excluded.updated_at""",
+                        list(self.dirty_risk_details.values()),
+                    )
+                    self.dirty_risk_details.clear()
 
                 self.commit_count += 1
 

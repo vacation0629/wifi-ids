@@ -119,7 +119,7 @@ class StandaloneDashboardHandler(BaseHTTPRequestHandler):
                             "is_mutated": bool(r["is_mutated"]),
                             "encryption": r["encryption_type"] or "OPEN",
                             "channel": r["primary_channel"] or 1,
-                            "rssi": r["last_rssi"] or -65,
+                            "rssi": r["last_rssi"] if r["last_rssi"] is not None else -255,
                             "first_seen": r["first_seen_ts"],
                             "last_seen": r["last_seen_ts"],
                             "target_whitelist": r["matched_whitelist_ssid"] or "-",
@@ -445,6 +445,11 @@ HTML_STANDALONE_DASHBOARD = """<!DOCTYPE html>
       </select>
     </div>
 
+    <label class="filter-group" style="cursor: pointer; user-select: none;">
+      <input type="checkbox" id="toggle-hide-hidden" onchange="handleHideHidden(this.checked)" style="accent-color: var(--cyan); cursor: pointer;">
+      <span>Hide Hidden SSIDs</span>
+    </label>
+
     <div class="filter-group">
       <label for="sort-select">Sort By:</label>
       <select id="sort-select" onchange="handleSortSelect(this.value)">
@@ -469,14 +474,15 @@ HTML_STANDALONE_DASHBOARD = """<!DOCTYPE html>
         <th onclick="toggleSort('risk_score')" id="th-risk_score" class="sorted">Risk Score <span class="sort-arrow">▼</span></th>
         <th onclick="toggleSort('risk_tier')" id="th-risk_tier">Threat Tier <span class="sort-arrow"></span></th>
         <th onclick="toggleSort('target_whitelist')" id="th-target_whitelist">Target Whitelist <span class="sort-arrow"></span></th>
-        <th>AI Detection Metrics</th>
-        <th onclick="toggleSort('channel')" id="th-channel">Channel / RSSI <span class="sort-arrow"></span></th>
+        <th>Embedding Metrics (XGB / BGE)</th>
+        <th onclick="toggleSort('channel')" id="th-channel">Channel <span class="sort-arrow"></span></th>
+        <th onclick="toggleSort('rssi')" id="th-rssi">RSSI <span class="sort-arrow"></span></th>
         <th onclick="toggleSort('is_whitelisted')" id="th-is_whitelisted">Auth Status <span class="sort-arrow"></span></th>
         <th>Action</th>
       </tr>
     </thead>
     <tbody id="ap-table-body">
-      <tr><td colspan="9" style="text-align: center; color: var(--muted); padding: 24px;">Querying database records...</td></tr>
+      <tr><td colspan="10" style="text-align: center; color: var(--muted); padding: 24px;">Querying database records...</td></tr>
     </tbody>
   </table>
 
@@ -506,6 +512,7 @@ HTML_STANDALONE_DASHBOARD = """<!DOCTYPE html>
     let filterTier = "ALL";
     let filterAuth = "ALL";
     let filterMutation = "ALL";
+    let hideHidden = false;
     let sortColumn = "risk_score";
     let sortAscending = false;
 
@@ -537,6 +544,18 @@ HTML_STANDALONE_DASHBOARD = """<!DOCTYPE html>
     function handleFilterMutation(val) {
       filterMutation = val;
       renderApTable();
+    }
+
+    function handleHideHidden(checked) {
+      hideHidden = !!checked;
+      renderApTable();
+    }
+
+    function isHiddenSsid(ap) {
+      const ssid = (ap.ssid || '').trim();
+      if (!ssid || ssid === '[Hidden SSID]') return true;
+      if (ap.bssid && ssid.toLowerCase() === ap.bssid.trim().toLowerCase()) return true;
+      return /^[0-9a-f]{2}(:[0-9a-f]{2}){5}$/i.test(ssid);
     }
 
     // Quick Sort Select dropdown handler
@@ -574,7 +593,7 @@ HTML_STANDALONE_DASHBOARD = """<!DOCTYPE html>
     }
 
     function updateHeaderSortIndicators() {
-      const sortableCols = ['bssid', 'ssid', 'risk_score', 'risk_tier', 'target_whitelist', 'channel', 'is_whitelisted'];
+      const sortableCols = ['bssid', 'ssid', 'risk_score', 'risk_tier', 'target_whitelist', 'channel', 'rssi', 'is_whitelisted'];
       sortableCols.forEach(col => {
         const th = document.getElementById(`th-${col}`);
         if (!th) return;
@@ -613,6 +632,9 @@ HTML_STANDALONE_DASHBOARD = """<!DOCTYPE html>
         // Mutation Filter
         if (filterMutation === 'MUTATED' && !ap.is_mutated) return false;
 
+        // Hide Hidden SSIDs Toggle
+        if (hideHidden && isHiddenSsid(ap)) return false;
+
         return true;
       });
 
@@ -648,7 +670,7 @@ HTML_STANDALONE_DASHBOARD = """<!DOCTYPE html>
       document.getElementById('table-count-badge').innerText = `Showing ${filtered.length} of ${rawApsList.length} APs`;
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: var(--muted); padding: 32px;">No matching access points found for current filter/search.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align: center; color: var(--muted); padding: 32px;">No matching access points found for current filter/search.</td></tr>`;
         return;
       }
 
@@ -667,7 +689,8 @@ HTML_STANDALONE_DASHBOARD = """<!DOCTYPE html>
           <td><span class="badge badge-${ap.risk_tier}">${ap.risk_tier}</span></td>
           <td>${ap.target_whitelist}</td>
           <td style="font-size: 11px; color: var(--muted);">XGB: ${(ap.xgb_prob * 100).toFixed(0)}% | BGE: ${ap.bge_cos.toFixed(2)}</td>
-          <td>Ch ${ap.channel} (${ap.rssi} dBm)</td>
+          <td>Ch ${ap.channel}</td>
+          <td>${ap.rssi === -255 || ap.rssi === null ? 'N/A' : ap.rssi + ' dBm'}</td>
           <td>${ap.is_whitelisted ? '<span style=\"color:var(--green); font-weight:600;\">✓ Authorized</span>' : '<span style=\"color:var(--muted);\">Unknown</span>'}</td>
           <td>
             ${ap.is_whitelisted 
